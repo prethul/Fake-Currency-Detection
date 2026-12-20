@@ -21,7 +21,8 @@ DEVICE = 'cuda' if torch.cuda.is_available() else 'cpu'
 RAM = psutil.virtual_memory()
 GPU = torch.cuda.get_device_properties(0).total_memory if DEVICE=='cuda' else 0
 torch.set_num_threads(min(6,psutil.cpu_count(logical=False) or 2))
-from preprocessing import MEAN, STD
+from preprocessing import MEAN, STD, decode
+from PIL import Image
 CFG = dict(seed=SEED, batch=64 if GPU>=8*2**30 else 32 if RAM.available>2**30 else 8,
            epochs=5, head_epochs=8, tune_epochs=6, patience=3, lr=.002,
            head_rates=[.003,.001], tune_lr=.0004, weight_decay=.001, clip=2.,
@@ -46,7 +47,7 @@ class Notes(Dataset):
         self.frame = pd.read_csv(DATA/f'{split}_manifest.csv')
         self.ids = self.frame.idx.to_numpy()
         self.labels = self.frame.target.to_numpy()
-        self.cache = np.load(CACHE,mmap_mode='r')
+        self.cache = np.load(CACHE,mmap_mode='r') if CACHE.exists() else None
         assert not augment or split=='train'
         self.transform = augmentation() if augment else None
 
@@ -54,9 +55,12 @@ class Notes(Dataset):
         return len(self.ids)
 
     def __getitem__(self,i):
-        x = self.cache[self.ids[i]]
+        if self.cache is None:
+            with Image.open(ROOT / self.frame.path.iat[i]) as image:
+                x = np.asarray(decode(image))
+        else:
+            x = self.cache[self.ids[i]]
         if self.transform:
-            from PIL import Image
             x = np.asarray(self.transform(Image.fromarray(x)))
         return torch.tensor(x).permute(2,0,1), int(self.labels[i])
 
