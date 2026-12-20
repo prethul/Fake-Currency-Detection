@@ -83,7 +83,6 @@ def audit(distance=4):
     df['original_label'] = df.label
     df.loc[df.conflict,['label','authenticity']] = 'unverified'
     df['eligible'] = (df.error=='') & ~df.duplicate & ~df.conflict & (df.label!='unverified')
-    df[df.group.duplicated(False)].to_csv(DATA/'duplicate_groups.csv',index=False)
     df[(df.label=='unverified') | df.conflict | (df.error!='')].to_csv(DATA/'ambiguous_images.csv',index=False)
     df.to_csv(DATA/'dataset_manifest.csv',index=False)
     print(len(df),'files,',df.duplicate.sum(),'redundant,',len(pairs),'near pairs,',df.conflict.sum(),'conflicting,',df.error.ne('').sum(),'errors')
