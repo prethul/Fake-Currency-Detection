@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np
 import pandas as pd
+from preprocessing import SIZE, prepare, decode
 from PIL import Image, ImageOps
 
 def discover():
@@ -19,7 +20,7 @@ ROOT, FOLDERS = discover()
 DATA, REPORTS, MODELS = [ROOT / x for x in ("data", "reports", "models")]
 for folder in (DATA, REPORTS, MODELS):
     folder.mkdir(exist_ok=True)
-SIZE = 224
+
 CACHE = DATA / "rgb.npy"
 DCT = np.cos(np.pi / 32 * np.arange(8)[:, None] * (np.arange(32) + .5))
 
@@ -27,23 +28,6 @@ def phash(im):
     gray = np.asarray(im.convert('L').resize((32, 32), Image.Resampling.LANCZOS))
     coeff = DCT @ gray @ DCT.T
     return np.packbits(coeff > np.median(coeff)).tobytes().hex()
-
-def rgb(im):
-    im = ImageOps.exif_transpose(im)
-    if 'A' in im.getbands() or 'transparency' in im.info:
-        bg = Image.new("RGB", im.size, (128,)*3)
-        rgba = im.convert("RGBA")
-        bg.paste(rgba, mask=rgba.getchannel("A"))
-        return bg
-    return im.convert("RGB")
-
-def prepare(im):
-    return ImageOps.pad(rgb(im), (SIZE, SIZE), method=Image.Resampling.BILINEAR, color=(128,)*3)
-
-def decode(im):
-    im.draft('RGB', (SIZE, SIZE))
-    im.load()
-    return prepare(im)
 
 def scan():
     paths = sorted(p for folder in FOLDERS for p in folder.rglob('*')

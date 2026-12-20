@@ -1,4 +1,4 @@
-import os
+import sys
 import random
 import json
 import time
@@ -21,7 +21,7 @@ DEVICE = 'cuda' if torch.cuda.is_available() else 'cpu'
 RAM = psutil.virtual_memory()
 GPU = torch.cuda.get_device_properties(0).total_memory if DEVICE=='cuda' else 0
 torch.set_num_threads(min(6,psutil.cpu_count(logical=False) or 2))
-MEAN, STD = [.485,.456,.406], [.229,.224,.225]
+from preprocessing import MEAN, STD
 CFG = dict(seed=SEED, batch=64 if GPU>=8*2**30 else 32 if RAM.available>2**30 else 8,
            epochs=5, head_epochs=8, tune_epochs=6, patience=3, lr=.002,
            head_rates=[.003,.001], tune_lr=.0004, weight_decay=.001, clip=2.,
@@ -82,7 +82,7 @@ class Features(Dataset):
         offset = 0
         backbone = model.features[:-1].eval()
         with torch.no_grad():
-            for x,_ in tqdm(loader(notes),desc=path.stem,mininterval=15):
+            for x,_ in tqdm(loader(notes),desc=path.stem,mininterval=15,file=sys.stdout):
                 self.values[offset:offset+len(x)] = backbone(inputs(x)).cpu().numpy()
                 offset += len(x)
         self.values.flush()
@@ -207,6 +207,8 @@ def transfer():
     fit(model,arch,'tune',train,val,CFG['tune_epochs'],CFG['tune_lr'])
 
 if __name__=='__main__':
+    if (MODELS/'evaluation_report.json').exists():
+        raise FileExistsError('Use a separate experiment directory. Existing evaluation preserved.')
     print(DEVICE,CFG,flush=True)
     custom()
     transfer()

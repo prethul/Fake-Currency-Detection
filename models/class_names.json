@@ -1,0 +1,14 @@
+{
+  "classes": [
+    "Bangladesh_Real",
+    "Bangladesh_Fake",
+    "India_Real",
+    "India_Fake"
+  ],
+  "class_to_idx": {
+    "Bangladesh_Real": 0,
+    "Bangladesh_Fake": 1,
+    "India_Real": 2,
+    "India_Fake": 3
+  }
+}

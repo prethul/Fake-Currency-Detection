@@ -1,0 +1,10 @@
+                 precision    recall  f1-score   support
+
+Bangladesh_Real    1.00000   1.00000   1.00000       708
+Bangladesh_Fake    1.00000   1.00000   1.00000       510
+     India_Real    0.50000   1.00000   0.66667         3
+     India_Fake    0.00000   0.00000   0.00000         3
+
+       accuracy                        0.99755      1224
+      macro avg    0.62500   0.75000   0.66667      1224
+   weighted avg    0.99632   0.99755   0.99673      1224
