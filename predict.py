@@ -7,9 +7,14 @@ from torchvision.transforms.functional import pil_to_tensor, normalize
 from model_architecture import load_model
 from preprocessing import decode, SIZE
 
+CHECKPOINT = Path(__file__).parent/'models/currency_detection_model.pth'
+
+def classify(path,checkpoint=CHECKPOINT):
+    return classify_image(path, *load_model(checkpoint))
+
 @torch.inference_mode()
-def classify(path,checkpoint=Path(__file__).parent/'models/currency_detection_model.pth'):
-    model,config = load_model(checkpoint)
+def classify_image(path, model, config):
+    """Classify a path or binary stream using a loaded CPU model."""
     if config['input_size']!=[3,SIZE,SIZE]:
         raise ValueError('Incompatible preprocessing size')
     with Image.open(path) as image:

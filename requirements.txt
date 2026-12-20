@@ -11,3 +11,4 @@ ImageHash
 psutil
 nbconvert
 ipykernel
+ipywidgets>=8,<9

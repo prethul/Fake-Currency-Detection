@@ -39,6 +39,8 @@ python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.time
 
 ## Use the saved network
 
+For a local file picker, run only the **Try your own images** cell near the top of the notebook with the project kernel. Click **Upload images** and select one or more JPG, PNG or WebP files. Predictions run automatically without training. Clear the output before sharing the notebook if the photos are private.
+
 ```powershell
 python predict.py "Dataset\500_dataset\500_s1.jpg"
 ```
