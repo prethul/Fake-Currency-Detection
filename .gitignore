@@ -1,0 +1,16 @@
+/archive (4)/
+/archive(4)/
+/Dataset/
+/JaalTaka/
+/jaaltaka/
+.venv/
+.tmp/
+.torch/
+__pycache__/
+.ipynb_checkpoints/
+*.log
+*.npy
+*.pth
+*.pkl
+reports/*review.jpg
+reports/samples.png

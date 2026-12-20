@@ -1,0 +1,10 @@
+dataset,country,authenticity,label,0
+Dataset,India,Fake,India_Fake,12
+Dataset,India,Real,India_Real,19
+Dataset,India,unverified,unverified,101
+JaalTaka,Bangladesh,Fake,Bangladesh_Fake,3414
+JaalTaka,Bangladesh,Real,Bangladesh_Real,4740
+JaalTaka,Bangladesh,unverified,unverified,186
+archive (4),India,Fake,India_Fake,12
+archive (4),India,Real,India_Real,19
+archive (4),India,unverified,unverified,98
