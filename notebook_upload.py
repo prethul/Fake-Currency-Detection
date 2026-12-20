@@ -1,22 +1,20 @@
 """Local image picker for the banknote notebook."""
 from io import BytesIO
+from pathlib import Path
 
 import ipywidgets as widgets
 from IPython.display import display
 from PIL import Image, ImageOps
 
-from model_architecture import load_model
-from predict import CHECKPOINT, classify_image
-
-
 def upload_panel():
-    if not CHECKPOINT.is_file():
+    if not (Path(__file__).parent / "models/currency_detection_model.pth").is_file():
         return widgets.Label("Train and export the model first, then rerun this cell.")
 
     picker = widgets.FileUpload(
         accept=".jpg,.jpeg,.png,.webp", multiple=True, description="Upload images"
     )
     results = widgets.Output()
+    status = widgets.Label("Ready. Choose one or more photos.")
     loaded = None
 
     def show_predictions(change):
@@ -28,9 +26,12 @@ def upload_panel():
         results.clear_output(wait=True)
         try:
             with results:
+                status.value = "Loading model..."
+                from predict import CHECKPOINT, classify_image, load_model
                 if loaded is None:
                     loaded = load_model(CHECKPOINT)
-                for file in files:
+                for index, file in enumerate(files, 1):
+                    status.value = f"Checking {index} of {len(files)}..."
                     print(file["name"])
                     try:
                         with BytesIO(file["content"]) as stream:
@@ -49,9 +50,12 @@ def upload_panel():
                     if result["country"] == "India":
                         print("Unreliable for Indian notes. All three test fakes were missed.")
                     print()
+                status.value = "Done. Choose more photos to try again."
+        except Exception as exc:
+            status.value = f"Could not run prediction: {exc}"
         finally:
             picker.value = ()
             picker.disabled = False
 
     picker.observe(show_predictions, names="value")
-    return widgets.VBox([picker, results])
+    return widgets.VBox([picker, status, results])
