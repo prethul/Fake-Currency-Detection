@@ -10,8 +10,8 @@
       "review": 25
     },
     "consensus": {
-      "real": 26,
-      "review": 22
+      "real": 32,
+      "review": 16
     }
   },
   "Bangladesh_Fake": {
@@ -24,8 +24,8 @@
       "review": 6
     },
     "consensus": {
-      "fake": 45,
-      "review": 3
+      "fake": 40,
+      "review": 8
     }
   }
 }

@@ -13,8 +13,8 @@ export default function PredictionReport({ value }: { value: Prediction }) {
   const message =
     value === "review"
       ? t(
-          "Uncertain, unsupported or conflicting images. Try a sharp, evenly lit close-up of a Bangladeshi note.",
-          "ছবি অস্পষ্ট, মডেলের আওতার বাইরে বা ফল অসঙ্গত। সমান আলোতে বাংলাদেশি নোটের কাছ থেকে তোলা পরিষ্কার ছবি দিন।",
+          "No reliable verdict. The photo may be too small, too wide, or produce inconsistent results. Retake a square close-up in even light.",
+          "নির্ভরযোগ্য সিদ্ধান্ত পাওয়া যায়নি। ছবি ছোট, বেশি লম্বা বা বিভিন্ন দিকে ফল ভিন্ন হতে পারে। সমান আলোতে নোটের অংশের বর্গাকার ছবি তুলুন।",
         )
       : t(
           "Experimental image prediction only. A photo cannot verify authenticity. Check the physical note before accepting it.",

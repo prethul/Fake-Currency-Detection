@@ -151,8 +151,8 @@ export default function Detector({
               "এটি নমুনা ডেমো। মডেল চালাতে নিজের ছবি দিন।",
             )
           : t(
-              "Use clear close-ups of Bangladeshi notes. Your local model processes photos without storing them. Full-note photos and other currencies are not validated.",
-              "বাংলাদেশি নোটের কাছ থেকে তোলা পরিষ্কার ছবি দিন। লোকাল মডেল ছবি সংরক্ষণ করে না। সম্পূর্ণ নোটের ছবি ও অন্য দেশের মুদ্রার জন্য ফল যাচাই করা হয়নি।",
+              "Use a nearly square close-up of a Bangladeshi note, at least 224 × 224 pixels. The model checks four rotations. Full-note photos and other currencies are unsupported.",
+              "বাংলাদেশি নোটের একটি অংশের প্রায় বর্গাকার ছবি দিন (অন্তত ২২৪ × ২২৪ পিক্সেল)। মডেল চার দিক থেকে যাচাই করে। সম্পূর্ণ নোট বা অন্য দেশের মুদ্রার ছবি সমর্থিত নয়।",
             )}
       </p>
       <div className="workspace">
