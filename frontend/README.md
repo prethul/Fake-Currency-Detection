@@ -1,33 +1,26 @@
 # TakaSense AI
 
-A browser-only thesis demo for Uttara University. No backend, database, authentication or trained model runs here. The Python project in the parent folder is separate.
+The local detector sends uploaded or captured photos to the loopback Python process. The illustrated sample alone uses simulated labels. Only demo metadata enters history. Neither server nor UI saves uploaded photos.
 
-## Local development
+## Run locally
 
-Use Node 22.12+ or Node 24 with npm. From this frontend directory run
+On this Windows workstation double-click **Start TakaSense.cmd** in the project root. For manual startup, use the project Python environment described in the root README. The trained models/currency_detection_model.pth and models/web_guard.pt are required. Run **python web_api.py** from the project root. In a second terminal use Node 22.12+ or 24 and run these commands from frontend.
 
 ```sh
 npm install
-npm run dev -- --host 127.0.0.1
+npm run dev -- --host 127.0.0.1 --strictPort
 ```
 
-Open http://127.0.0.1:5173. Choose Try Live Demo, select an outcome and click Analyze Currency. Either side is sufficient. All sessions simulate a ৳500 example for five seconds, regardless of the image. Confidence and feature values illustrate the UI only. Rotate and zoom change the preview. No verdict can be inferred.
+Open http://127.0.0.1:5173/detector. Camera access requires browser permission. Vite dev and preview proxy POST /api/predict to 127.0.0.1:8765. Each request contains one raw JPEG, PNG or WebP file (10 MiB, 25 MP maximum). Rotation and zoom are preview controls. Both sides must agree when supplied together. Model errors never substitute demo predictions.
 
-Camera access needs browser permission and localhost or HTTPS. For testing on a phone, use an HTTPS preview. Switching appears when the browser exposes multiple cameras. Images stay in memory. Only demo metadata persists in localStorage. Clear history deletes the records for this origin.
+## Evaluation
 
-## Build and deploy
+Run **python web_model.py** from the project root to refit the guard and regenerate reports/web_validation.json. Restart the API after changing weights or the guard. The existing fine-tuned EfficientNet-B0 stays frozen. The guard learns one normalized feature centroid per Bangladesh class from 300 train images each. It requires the nearest class to agree with the network, similarity above the training class's lower 2.5th percentile and the original validation-derived confidence threshold. Other classes go to manual review. This is a heuristic, not a guarantee against unfamiliar images.
 
-```sh
-npm run build
-npm run preview
-```
+The JaalTaka validation split contains related segment photos. This is development data previously used for checkpoint selection. The numbers do not estimate accuracy on independent physical notes, full-note photos, Indian notes or new camera conditions. Never use an image prediction alone to accept money.
 
-In Vercel, select **frontend** as the root directory, Vite as the framework, **npm run build** as the build command and **dist** as the output. The included rewrite supports direct route loads. No environment variables or secrets are required.
+## Checks
 
-For the optional desktop smoke test, install Chrome and run `node smoke.mjs` with the development server running. The test uses an isolated browser context and a synthetic camera.
+Run **npm run build** and **npm run preview**. With both local services running, Chrome installed and the original validation photos available, **node smoke.mjs** tests upload, model responses, simulated camera, sample demo and history. The static Vercel build alone cannot run PyTorch. Keep this development server on loopback.
 
-## Integration boundary
-
-The Detector uses src/services/mockDetectionService.ts through the typed DetectionService interface. A future FastAPI adapter can send front and back image blobs as multipart form data to POST /api/predict. Omit the simulated outcome and separate any validated prediction types and records from demo data. No request is made today.
-
-Research team — Dipto Howlader Prethul, Abdullah Bin Shawon and Sumaiya Akter, Department of Computer Science and Engineering, Uttara University.
+Research team — Dipto Howlader Prethul, Abdullah Bin Shawon and Sumaiya Akter, Uttara University.

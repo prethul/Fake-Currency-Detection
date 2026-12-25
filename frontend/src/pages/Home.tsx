@@ -188,8 +188,8 @@ export function Architecture() {
     [
       t("Classification", "শ্রেণিবিন্যাস"),
       t(
-        "Compare class scores to select a proposed label. The demo skips inference.",
-        "স্কোর তুলনা করে শ্রেণি বাছাই করা হয়। ডেমোতে মডেল চলে না।",
+        "Compare class scores to select a proposed label. Only the illustrated demo skips inference.",
+        "স্কোর তুলনা করে শ্রেণি বাছাই করা হয়। শুধু নমুনা ডেমোতে মডেল চলে না।",
       ),
     ],
   ];

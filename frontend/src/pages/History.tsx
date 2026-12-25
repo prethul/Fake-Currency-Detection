@@ -72,7 +72,13 @@ export default function History({
   }
   return (
     <section className="page">
-      <h2>{t("Scan history", "স্ক্যান ইতিহাস")}</h2>
+      <h2>{t("Demo scan history", "ডেমো স্ক্যান ইতিহাস")}</h2>
+      <p>
+        {t(
+          "Model predictions are private and excluded from demo history.",
+          "মডেলের অনুমান গোপন থাকে এবং ডেমো ইতিহাসে রাখা হয় না।",
+        )}
+      </p>
       {records.length === 0 ? (
         <div className="empty panel mt-8">
           <Clock size={56} />

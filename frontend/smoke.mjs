@@ -59,6 +59,25 @@ try {
     .locator("input[type=file]")
     .setInputFiles(process.env.TEMP + "/taka-mobile.png");
   await p.getByText("Replace").waitFor();
+  assert.equal(
+    await p.getByRole("button", { name: "Real Currency" }).count(),
+    0,
+  );
+  await click("Analyze Currency");
+  await p.getByRole("heading", { name: "Manual review needed" }).waitFor();
+  await click("Scan Again");
+  for (const [path, title] of [
+    ["fake_notes/note_008/note_008_1.jpg", "Fake Currency"],
+    ["real_notes/note_006/note_006_1.jpg", "Real Currency"],
+  ]) {
+    await p.locator("input[type=file]").setInputFiles("../JaalTaka/" + path);
+    await p.getByText("Replace").waitFor();
+    await click("Analyze Currency");
+    await p.getByRole("heading", { name: title }).waitFor();
+    await snap(title.split(" ")[0]);
+    await click("Scan Again");
+  }
+  await click("Try Sample Demo");
   await click("Real Currency");
   await click("Analyze Currency");
   await p

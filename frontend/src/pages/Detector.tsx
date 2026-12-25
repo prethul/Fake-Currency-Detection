@@ -1,3 +1,5 @@
+import PredictionReport from "../components/scanner/PredictionReport";
+import { predict, type Prediction } from "../services/localDetection";
 import { useState, useRef, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -42,12 +44,15 @@ export default function Detector({
   const [progress, update] = useState(-1),
     [result, show] = useState<Result>(),
     [outcome, pick] = useState<Outcome>("genuine");
+  const [prediction, display] = useState<Prediction>();
+  const demo = Object.values(images).includes(sample);
   const controller = useRef<AbortController | null>(null),
     busy = progress >= 0,
     preview = usePreview(images[side]);
   const [drag, over] = useState(false);
   useEffect(() => () => controller.current?.abort(), []);
   function reset() {
+    display(undefined);
     show(undefined);
     fail("");
     resize(1);
@@ -56,10 +61,13 @@ export default function Detector({
   function select(blob?: Blob) {
     open(false);
     reset();
-    set({ ...images, [side]: blob });
+    set(
+      blob === sample || demo ? { [side]: blob } : { ...images, [side]: blob },
+    );
   }
   async function upload(blob?: File) {
     if (!blob || busy) return;
+    reset();
     if (
       !["image/jpeg", "image/png", "image/webp"].includes(blob.type) ||
       blob.size > 10 * 1024 * 1024
@@ -87,10 +95,21 @@ export default function Detector({
   async function run() {
     const abort = new AbortController();
     controller.current = abort;
+    display(undefined);
+    fail("");
     update(0);
     show(undefined);
     if (innerWidth < 900) output.current?.scrollIntoView({ block: "start" });
     try {
+      if (!demo) {
+        display(
+          await predict(
+            Object.values(images).filter((b): b is Blob => !!b),
+            abort.signal,
+          ),
+        );
+        return;
+      }
       const r = await mockDetection.analyze(
         { ...images, outcome },
         update,
@@ -99,7 +118,13 @@ export default function Detector({
       show(r);
       onResult(r);
     } catch {
-      if (!abort.signal.aborted) fail(t("Try again", "আবার চেষ্টা করুন"));
+      if (!abort.signal.aborted)
+        fail(
+          t(
+            "No prediction. Check the local model server and upload a valid photo.",
+            "ফল পাওয়া যায়নি। লোকাল মডেল সার্ভার ও ছবি পরীক্ষা করুন।",
+          ),
+        );
     } finally {
       update(-1);
     }
@@ -114,14 +139,21 @@ export default function Detector({
   return (
     <section className="page">
       <div className="eyebrow">
-        {t("Interactive demo", "ইন্টার‌্যাক্টিভ ডেমো")}
+        {demo
+          ? t("Sample demo", "নমুনা ডেমো")
+          : t("Local CNN · Bangladesh", "লোকাল সিএনএন · বাংলাদেশ")}
       </div>
       <h2>{t("Currency detector", "মুদ্রা শনাক্তকরণ")}</h2>
       <p>
-        {t(
-          "Choose an example outcome. No AI model is connected and your photos stay on this device.",
-          "একটি নমুনা ফল বাছুন। এআই মডেল যুক্ত নেই এবং ছবি আপনার ডিভাইসেই থাকে।",
-        )}
+        {demo
+          ? t(
+              "Sample illustration only. Upload your own photo to switch to model prediction.",
+              "এটি নমুনা ডেমো। মডেল চালাতে নিজের ছবি দিন।",
+            )
+          : t(
+              "Use clear close-ups of Bangladeshi notes. Your local model processes photos without storing them. Full-note photos and other currencies are not validated.",
+              "বাংলাদেশি নোটের কাছ থেকে তোলা পরিষ্কার ছবি দিন। লোকাল মডেল ছবি সংরক্ষণ করে না। সম্পূর্ণ নোটের ছবি ও অন্য দেশের মুদ্রার জন্য ফল যাচাই করা হয়নি।",
+            )}
       </p>
       <div className="workspace">
         <fieldset className="panel min-w-0" disabled={busy}>
@@ -230,25 +262,29 @@ export default function Detector({
           </div>
           <button className="link mx-auto" onClick={() => select(sample)}>
             <Photo />
-            {t("Try Sample Image", "নমুনা ছবি নিন")}
+            {t("Try Sample Demo", "নমুনা ডেমো দেখুন")}
           </button>
-          <h4>{t("Preview demo outcome · ৳500", "ডেমো ফল বাছুন · ৳৫০০")}</h4>
-          <div className="switch">
-            {(["genuine", "counterfeit"] as const).map((o) => (
-              <button
-                key={o}
-                aria-pressed={outcome === o}
-                onClick={() => {
-                  pick(o);
-                  show(undefined);
-                }}
-              >
-                {o === "genuine"
-                  ? t("Real Currency", "আসল টাকা")
-                  : t("Fake Currency", "জাল টাকা")}
-              </button>
-            ))}
-          </div>
+          {demo && (
+            <>
+              <h4>{t("Preview demo outcome · ৳500", "ডেমো ফল বাছুন · ৳৫০০")}</h4>
+              <div className="switch">
+                {(["genuine", "counterfeit"] as const).map((o) => (
+                  <button
+                    key={o}
+                    aria-pressed={outcome === o}
+                    onClick={() => {
+                      pick(o);
+                      show(undefined);
+                    }}
+                  >
+                    {o === "genuine"
+                      ? t("Real Currency", "আসল টাকা")
+                      : t("Fake Currency", "জাল টাকা")}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}{" "}
           <button
             className="primary w-full"
             disabled={!images.front && !images.back}
@@ -260,9 +296,13 @@ export default function Detector({
         </fieldset>
         <div className="panel output" ref={output}>
           <h3>{t("Analysis results", "বিশ্লেষণের ফলাফল")}</h3>
-          {result ? (
+          {result || prediction ? (
             <>
-              <Report scan={result} />
+              {result ? (
+                <Report scan={result} />
+              ) : (
+                prediction && <PredictionReport value={prediction} />
+              )}
               <button
                 className="primary w-full mt-3"
                 onClick={() => {
@@ -283,7 +323,16 @@ export default function Detector({
                 <b>৳</b>
                 <i />
               </div>
-              {busy ? (
+              {error ? (
+                <p className="negative">{error}</p>
+              ) : busy && !demo ? (
+                <h3>
+                  {t(
+                    "Analyzing with EfficientNet-B0…",
+                    "মডেল ছবি বিশ্লেষণ করছে…",
+                  )}
+                </h3>
+              ) : busy ? (
                 <>
                   <h3>{stages[Math.min(4, Math.floor(progress / 20))]}</h3>
                   <p>
@@ -295,9 +344,7 @@ export default function Detector({
                 </>
               ) : (
                 <>
-                  <h3>
-                    {t("Ready for a demo scan", "ডেমো স্ক্যানের জন্য প্রস্তুত")}
-                  </h3>
+                  <h3>{t("Ready to scan", "স্ক্যানের জন্য প্রস্তুত")}</h3>
                   <p>
                     {t(
                       "Add a photo of either side, then select Analyze Currency.",

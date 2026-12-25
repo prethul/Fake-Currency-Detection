@@ -1,0 +1,31 @@
+{
+  "Bangladesh_Real": {
+    "original": {
+      "real": 43,
+      "review": 5
+    },
+    "rotated_90": {
+      "real": 15,
+      "fake": 8,
+      "review": 25
+    },
+    "consensus": {
+      "real": 26,
+      "review": 22
+    }
+  },
+  "Bangladesh_Fake": {
+    "original": {
+      "fake": 43,
+      "review": 5
+    },
+    "rotated_90": {
+      "fake": 42,
+      "review": 6
+    },
+    "consensus": {
+      "fake": 45,
+      "review": 3
+    }
+  }
+}

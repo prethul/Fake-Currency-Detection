@@ -1,0 +1,22 @@
+{
+  "India_Real": {
+    "real": 0,
+    "fake": 0,
+    "review": 3
+  },
+  "India_Fake": {
+    "real": 0,
+    "fake": 0,
+    "review": 3
+  },
+  "Bangladesh_Fake": {
+    "real": 0,
+    "fake": 473,
+    "review": 37
+  },
+  "Bangladesh_Real": {
+    "real": 654,
+    "fake": 0,
+    "review": 60
+  }
+}

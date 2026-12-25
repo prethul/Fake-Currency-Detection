@@ -13,8 +13,8 @@ export default function About() {
       </h2>
       <p>
         {t(
-          "TakaSense AI explores whether photographs of Bangladeshi banknotes can help distinguish genuine notes from counterfeits. This prototype demonstrates the interface with simulated results only.",
-          "বাংলাদেশি নোটের ছবি থেকে আসল ও জাল নোট আলাদা করা যায় কি না তা নিয়ে এই গবেষণা। এখানে কেবল ডেমো ফলাফল দেখানো হয়।",
+          "TakaSense AI explores whether photographs of Bangladeshi banknotes can help distinguish genuine notes from counterfeits. Uploaded photos use a locally trained EfficientNet-B0 classifier. The illustrated sample uses simulated results.",
+          "বাংলাদেশি নোটের ছবি থেকে আসল ও জাল নোট আলাদা করা যায় কি না তা নিয়ে এই গবেষণা। আপলোড করা ছবি স্থানীয় EfficientNet-B0 মডেল দিয়ে বিশ্লেষণ করা হয়। নমুনা চিত্রের ফলাফল সিমুলেটেড।",
         )}
       </p>
       <div className="grid md:grid-cols-2 gap-5 my-8">
