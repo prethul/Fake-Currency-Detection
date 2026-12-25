@@ -6,7 +6,7 @@ from web_model import ROOT, LABELS, WebModel, dataset
 def fit():
     train = dataset("train")
     rng = random.Random(91)
-    model = WebModel()
+    model = WebModel(training=True)
     samples = []
     for target, label in enumerate(LABELS):
         rows = [r for r in train if r["label"] == label]

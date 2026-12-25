@@ -22,6 +22,7 @@ class WebModel:
         self.net, self.config = load_model(CHECKPOINT)
         if not training:
             self.guard = torch.load(GUARD, map_location="cpu", weights_only=True)
+            self.rotation = torch.load(ROOT / "models/rotation_guard.pt", map_location="cpu", weights_only=True)
 
     def prepare(self, source):
         with Image.open(source) as image:
@@ -46,21 +47,29 @@ class WebModel:
 
     def orientations(self, image):
         scores, features = self.encode([image.rot90(k, (1, 2)) for k in range(4)])
-        return [self.decide(p, f) for p, f in zip(scores, features)]
+        margin = (features.mean(0) - self.rotation["mu"]) @ self.rotation["weight"]
+        return [self.decide(p, f) for p, f in zip(scores, features)], float(margin)
 
     @staticmethod
-    def consensus(votes):
+    def consensus(votes, margin):
         # Opposing confident predictions always veto a classification.
         strong = [v for v in votes if v != "review"]
-        return strong[0] if len(strong) >= 2 and len(set(strong)) == 1 else "review"
+        if len(set(strong)) != 1:
+            return "review"
+        if strong[0] == "real" and margin < -0.5:
+            return "real"
+        if strong[0] == "fake" and len(strong) >= 2 and margin > 0.5:
+            return "fake"
+        return "review"
 
     def predict(self, stream):
         with Image.open(stream) as image:
             # The training captures are near-square note segments.
             if min(image.size) < 224 or max(image.size) > 1.5 * min(image.size):
                 return "review"
-        stream.seek(0)
-        return self.consensus(self.orientations(self.prepare(stream)))
+        if hasattr(stream, "seek"):
+            stream.seek(0)
+        return self.consensus(*self.orientations(self.prepare(stream)))
 
 
 def dataset(split):
