@@ -45,10 +45,15 @@ class WebModel:
             return "review"
         return ["real", "fake"][index]
 
-    def orientations(self, image):
+    def _analyze(self, image):
         scores, features = self.encode([image.rot90(k, (1, 2)) for k in range(4)])
         margin = (features.mean(0) - self.rotation["mu"]) @ self.rotation["weight"]
-        return [self.decide(p, f) for p, f in zip(scores, features)], float(margin)
+        votes = [self.decide(p, f) for p, f in zip(scores, features)]
+        return scores[0], votes, float(margin)
+
+    def orientations(self, image):
+        _, votes, margin = self._analyze(image)
+        return votes, margin
 
     @staticmethod
     def consensus(votes, margin):
@@ -65,11 +70,23 @@ class WebModel:
     def predict(self, stream):
         with Image.open(stream) as image:
             # The training captures are near-square note segments.
-            if min(image.size) < 224 or max(image.size) > 1.5 * min(image.size):
-                return "review"
+            small = min(image.size) < 224
+            wide = max(image.size) > 1.5 * min(image.size)
         if hasattr(stream, "seek"):
             stream.seek(0)
-        return self.consensus(*self.orientations(self.prepare(stream)))
+        # Match the standalone classifier. Use rotation checks to flag uncertainty.
+        scores, votes, margin = self._analyze(self.prepare(stream))
+        index = int(scores.argmax())
+        label = next(k for k, v in self.config["class_to_idx"].items() if v == index)
+        country, result = label.lower().split("_")
+        warning = None
+        if small or wide:
+            warning = "framing"
+        elif country != "bangladesh":
+            warning = "unsupported"
+        elif votes[0] != result or self.consensus(votes, margin) != result:
+            warning = "uncertain"
+        return {"result": result, "warning": warning}
 
 
 def dataset(split):

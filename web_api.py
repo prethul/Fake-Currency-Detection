@@ -34,7 +34,7 @@ class Handler(BaseHTTPRequestHandler):
             result = model.predict(BytesIO(self.rfile.read(size)))
         except (ValueError, OSError, SyntaxError, Image.DecompressionBombError):
             return self.reply(400, {"error": "invalid_image"})
-        self.reply(200, {"result": result, "model": "EfficientNet-B0"})
+        self.reply(200, {**result, "model": "EfficientNet-B0"})
 
 
 if __name__ == "__main__":

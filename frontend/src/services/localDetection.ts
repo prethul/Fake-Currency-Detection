@@ -1,11 +1,17 @@
-export type Prediction = "real" | "fake" | "review";
+type Side = "front" | "back";
+export type Prediction = {
+  side: Side;
+  result: "real" | "fake";
+  warning: "framing" | "unsupported" | "uncertain" | null;
+}[];
 export async function predict(
-  images: Blob[],
+  images: Partial<Record<Side, Blob>>,
   signal: AbortSignal,
 ): Promise<Prediction> {
-  if (!images.length) throw Error("Missing image");
-  const results: Prediction[] = [];
-  for (const image of images) {
+  const results: Prediction = [];
+  for (const side of ["front", "back"] as const) {
+    const image = images[side];
+    if (!image) continue;
     const response = await fetch("/api/predict", {
       method: "POST",
       body: image,
@@ -15,10 +21,12 @@ export async function predict(
     const data = await response.json();
     if (
       data.model !== "EfficientNet-B0" ||
-      !["real", "fake", "review"].includes(data.result)
+      !["real", "fake"].includes(data.result) ||
+      ![null, "framing", "uncertain", "unsupported"].includes(data.warning)
     )
       throw Error("Invalid response");
-    results.push(data.result);
+    results.push({ side, result: data.result, warning: data.warning });
   }
-  return results.every((r) => r === results[0]) ? results[0] : "review";
+  if (!results.length) throw Error("Missing image");
+  return results;
 }
